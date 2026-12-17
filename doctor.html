@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doctor | UMC Healthcare Partners</title><link rel="icon" href="assets/img/icon.svg"><link rel="stylesheet" href="assets/site.css"></head>
+<body data-page="doctors" data-title-es="Médico | UMC Healthcare Partners"><main id="main">
+<div class="wrap page" id="p"></div></main>
+<script src="assets/map-data.js"></script><script src="assets/data.js"></script><script src="assets/site.js"></script>
+<script>
+const d=DOCTORS.find(x=>x.id===qs.get('d'))||DOCTORS[0],c=CLINICS[d.c[0]]; document.title=d.n+' | UMC Healthcare Partners';
+// sample openings on the next clinic days
+const days=[];for(let x=new Date(),n=0;days.length<4&&n<20;n++){x.setDate(x.getDate()+1);if(c.hrs?dayHrs(c,x.getDay()):x.getDay()%6)days.push(new Date(x))}
+const loc=LANG==='es'?'es-MX':'en-US',dl=x=>x.toLocaleDateString(loc,{weekday:'short',month:'short',day:'numeric'});
+const times=['8:30','9:15','10:00','10:45','11:15','1:30'].map((h,i)=>h+(i>4?' p.m.':' a.m.'));
+$('#p').innerHTML=`<nav class="crumb" style="padding-top:0" aria-label="${t('Breadcrumb','Ruta')}"><a href="doctors.html">${t('All doctors','Todos los médicos')}</a></nav>
+<div class="prof"><img src="assets/img/${d.i}.jpg" width="320" height="440" alt="${d.n}">
+<div><h1>${d.n}</h1><p class="role">${L(d.sp)}</p>${(d.bio||[]).map(b=>`<p>${L(b)}</p>`).join('')}
+<dl class="facts">${d.es?`<div><dt>${t('Speaks','Idiomas')}</dt><dd>${t('English and Spanish','Inglés y español')}</dd></div>`:''}
+<div><dt>${t('Sees patients at','Atiende en')}</dt><dd>${d.c.map(k=>`<a href="${clinicHref(k)}">${CLINICS[k].name}</a><br>${CLINICS[k].addr}`).join('<br>')}</dd></div>
+<div><dt>${t('Phone','Teléfono')}</dt><dd>${tel(c.tel)}</dd></div>
+<div><dt>${t('Insurance','Seguro')}</dt><dd>${t('Call to confirm your plan before you come in.','Llame para confirmar su plan antes de venir.')}</dd></div></dl>
+${d.ed?`<h2>${t('Training','Formación')}</h2><dl class="facts">${d.ed.map(e=>`<div><dt>${t(e[0],e[1])}</dt><dd>${e[2]}</dd></div>`).join('')}</dl>`:''}
+<h2>${t('What the clinic treats','Qué atiende la clínica')}</h2><ul class="ticks two">${(c.sv||[]).map(s=>`<li>${STAR}${L(s)}</li>`).join('')}</ul></div>
+<form class="book" id="b"><h2>${t('Book a visit with ','Haga una cita con ')}${title(d)}</h2>
+<fieldset><legend>${t('Day','Día')}</legend><div class="slots d">${days.map((x,i)=>`<label><input type="radio" name="day" value="${i}"${i?'':' checked'}>${dl(x).replace(/,\s*/,'<br>')}</label>`).join('')}</div></fieldset>
+<fieldset><legend>${t('Time','Hora')}</legend><div class="slots">${times.map(x=>`<label><input type="radio" name="time" value="${x}">${x}</label>`).join('')}</div></fieldset>
+<button class="btn" disabled>${t('Choose a time','Elija una hora')}</button><p class="sample" id="o" role="status" style="margin:14px 0 0">${t('Sample openings. Real ones come from UMC’s scheduling system.','Horarios de ejemplo. Los reales vendrán del sistema de citas de UMC.')}</p>
+<p style="margin:14px 0 0">${t('Rather talk to someone? Call','¿Prefiere hablar con alguien? Llame al')} ${tel(c.tel)}</p></form></div>`;
+const b=$('#b'),btn=$('button',b);b.onchange=()=>{if(b.time.value){btn.disabled=false;btn.textContent=t('Book ','Reservar: ')+dl(days[b.day.value])+', '+b.time.value}};
+b.onsubmit=e=>{e.preventDefault();$('#o').innerHTML=`<b>${t('This is where UMC’s scheduling system takes over.','Aquí continúa el sistema de citas de UMC.')}</b> ${t('It keeps the doctor, clinic, time, and language you chose. Nothing was booked.','Conserva el médico, la clínica, la hora y el idioma que eligió. No se reservó nada.')}`};
+</script></body></html>

@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Articles | UMC Healthcare Partners</title><link rel="icon" href="assets/img/icon.svg"><link rel="stylesheet" href="assets/site.css"></head>
+<body data-page="articles" data-title-es="Artículos | UMC Healthcare Partners"><main id="main">
+<div class="wrap page"><h1 data-es="Artículos y noticias" style="margin-bottom:34px">Articles and news</h1><div class="news" style="background:none;padding:0"><div class="wrap" style="padding:0;display:block"><article class="lead" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,64px);align-items:center;margin-bottom:56px"><a href="article.html"><img src="assets/img/ultrasound.jpg" width="1900" height="1070" alt="A doctor watches as a technologist performs a vascular ultrasound"></a><div id="lead"></div></article><ul class="dl" id="rows"></ul></div></div></div></main>
+<script src="assets/map-data.js"></script><script src="assets/data.js"></script><script src="assets/site.js"></script>
+<script>
+const a=NEWS[0];$('#lead').innerHTML=`<h2 style="margin-top:0"><a href="${a.href}">${L(a.t)}</a></h2><p style="font-size:1.15rem">${L(a.s)}</p><p class="soft">${fdate(a.d)}</p>`;
+$('#rows').innerHTML=NEWS.slice(1).map(n=>`<li class="art-row"><p class="soft">${fdate(n.d)}<br>${L(n.k)}</p><div><h2><a href="#" data-nb="${t('This article isn’t part of the mockup. The vascular one above is.','Este artículo no es parte de la propuesta. El de arriba sí.')}">${L(n.t)}</a></h2><p>${L(n.s)}</p></div></li>`).join('');
+</script></body></html>

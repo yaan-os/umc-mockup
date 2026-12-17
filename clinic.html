@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clinic | UMC Healthcare Partners</title><link rel="icon" href="assets/img/icon.svg"><link rel="stylesheet" href="assets/site.css"></head>
+<body data-page="clinic" data-title-es="Clínica | UMC Healthcare Partners"><main id="main">
+<div class="clin" id="p"></div></main>
+<script src="assets/map-data.js"></script><script src="assets/data.js"></script><script src="assets/site.js"></script>
+<script>
+const id=CLINICS[qs.get('c')]?qs.get('c'):'healthydays',c=CLINICS[id],docs=DOCTORS.filter(d=>d.c.includes(id)); document.title=c.name+' | UMC Healthcare Partners';
+const ALT={kids:t('A pediatrician talks with a small boy','Una pediatra habla con un niño'),vascular:t('The clinic at sunset, framed by palms','La clínica al atardecer, entre palmas')};
+$('#p').innerHTML=`<div class="ban"><div><h1>${c.name}</h1><p>${L(c.line)}</p><div class="acts"><a class="btn" href="tel:+1${c.tel.replace(/\D/g,'')}">${t('Call ','Llamar al ')}${c.tel}</a><a class="btn alt" href="${dirs(c)}">${t('Get directions','Cómo llegar')}</a></div></div>${c.img?`<img src="assets/img/${c.img}.jpg" alt="${ALT[c.img]||c.name}">`:'<div id="big"></div>'}</div>
+<div class="wrap page body"><div>${c.sv?`<section><h2>${t('What we treat','Qué atendemos')}</h2><ul class="ticks two">${c.sv.map(s=>`<li>${STAR}${L(s)}</li>`).join('')}</ul></section>`:''}
+${docs.length?`<section><h2>${t('Who you’ll see','Quién le atiende')}</h2><ul class="faces">${faces(docs)}</ul></section>`:`<section><h2>${t('Who you’ll see','Quién le atiende')}</h2><p>${t('Doctors and nurse practitioners board certified in family medicine, internal medicine, and pediatrics.','Médicos y enfermeras especializadas con certificación en medicina familiar, medicina interna y pediatría.')}</p></section>`}</div>
+<div><section><h2>${t('Hours','Horario')}</h2>${hrsTable(c)}</section>
+<section class="where"><h2>${t('Where we are','Dónde estamos')}</h2>${c.img?'<div id="map"></div>':''}<p><b>${c.addr}</b><br>El Paso, TX ${c.zip}<br>${t('Phone','Teléfono')} ${tel(c.tel)}${c.fax?`<br>Fax ${c.fax}`:''}</p></section></div></div>`;
+if(c.img) drawMap($('#map'),{on:[id],labels:true,only:true,link:false,box:zoom(id,420)});
+if($('#big')) drawMap($('#big'),{on:[id],labels:true,only:true,link:false,box:zoom(id,700)});
+</script></body></html>

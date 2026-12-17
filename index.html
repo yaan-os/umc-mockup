@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UMC Healthcare Partners: doctors and clinics across El Paso</title>
+<meta name="description" content="Find a UMC Healthcare Partners doctor or clinic near you in El Paso, in English or Spanish.">
+<link rel="icon" href="assets/img/icon.svg"><link rel="stylesheet" href="assets/site.css"></head>
+<body data-page="home" data-title-es="UMC Healthcare Partners: médicos y clínicas en El Paso">
+<main id="main">
+<section class="hero" id="find">
+  <div class="finder">
+    <h1 data-es="Atención médica de su lado de la montaña">Care on your side of the mountain</h1>
+    <div id="pick"></div>
+  </div>
+  <div id="map" class="lit"></div>
+</section>
+
+<section class="ask"><div class="wrap">
+  <div><h2 data-es="O dígalo con sus palabras">Or say it your own way</h2>
+  <p data-es="Escriba en español o en inglés. Ask UMC le indica la clínica, el horario y a quién llamar. No da diagnósticos.">Type in English or Spanish. Ask UMC points you to the right clinic, its hours, and the number to call. It doesn’t diagnose.</p></div>
+  <div><form action="chat.html" class="askbox"><label class="vh" for="q" data-es="Su pregunta">Your question</label><input id="q" name="q" autocomplete="off" required placeholder="What’s going on?" data-es-ph="¿Qué le pasa?"><button class="btn" data-es="Preguntar">Ask</button></form>
+  <ul class="said"><li><a href="chat.html?q=My+son+needs+a+sports+physical+this+week">My son needs a sports physical this week</a></li>
+  <li><a lang="es" href="chat.html?q=Me+duele+la+rodilla+al+subir+escaleras">Me duele la rodilla al subir escaleras</a></li>
+  <li><a href="chat.html?q=Can+I+see+a+doctor+today+without+an+appointment">Can I see a doctor today without an appointment?</a></li></ul></div>
+</div></section>
+
+<section class="kids"><img src="assets/img/kids.jpg" width="1900" height="1279" alt="A pediatrician leans in to talk with a small boy sitting on a red chair at Healthy Days Pediatrics">
+  <div><h2 data-es="Pediatras que aceptan pacientes nuevos">Pediatricians who take new patients</h2>
+  <p data-es="Healthy Days y Border Pediatrics atienden a niños desde recién nacidos hasta los 18 años: consultas de niño sano, vacunas, exámenes para la escuela y los días en que amanecen enfermos.">Healthy Days and Border Pediatrics see children from birth to 18 for checkups, shots, school physicals, and the mornings they wake up sick.</p>
+  <div class="acts" style="padding:0"><a class="btn" href="clinic.html?c=healthydays" data-es="Ver Healthy Days">See Healthy Days</a><a class="btn alt" href="clinic.html?c=border" data-es="Ver Border Pediatrics">See Border Pediatrics</a></div></div>
+</section>
+
+<section class="docs"><div class="wrap"><div class="head"><h2 data-es="Conozca a su médico antes de la cita">Meet your doctor before the visit</h2><a href="doctors.html" id="all"></a></div><ul class="faces" id="faces"></ul></div></section>
+
+<section class="news"><div class="wrap"><article class="lead"><a href="article.html"><img src="assets/img/ultrasound.jpg" width="1900" height="1070" loading="lazy" alt="A doctor watches as a technologist performs a vascular ultrasound"></a><div id="lead"></div></article><div><ul class="list" id="list"></ul><p style="margin-top:18px"><a href="articles.html" data-es="Todos los artículos">All articles</a></p></div></div></section>
+
+<section class="ready" id="ready"><div class="wrap"><h2 data-es="Antes de venir">Before you come in</h2><dl>
+  <div><dt data-es="Traiga">Bring</dt><dd data-es="Una identificación, su tarjeta del seguro, una lista de sus medicinas y la carta de referencia, si se la pidieron.">A photo ID, your insurance card, a list of your medicines, and your referral letter if you were asked for one.</dd></div>
+  <div><dt data-es="Seguro médico">Insurance</dt><dd data-es="Llame a la clínica antes de su cita para confirmar que acepta su plan.">Call the clinic before your visit to confirm it takes your plan.</dd></div>
+  <div><dt data-es="Resultados y mensajes">Results and messages</dt><dd><a href="#" data-nb="In the finished site this opens UMC’s patient portal." data-es="Abrir el portal del paciente">Open the patient portal</a></dd></div>
+  <div><dt data-es="Facturas">Bills</dt><dd><a href="#" data-nb="In the finished site this opens UMC’s bill payment page." data-es="Pagar en línea">Pay online</a></dd></div>
+</dl></div></section>
+</main>
+<script src="assets/map-data.js"></script><script src="assets/data.js"></script><script src="assets/site.js"></script>
+<script>
+let need=NEEDS[qs.get('need')]?qs.get('need'):null, zip=MAP.zip[qs.get('zip')]?qs.get('zip'):'';
+const map=$('#map'), pick=$('#pick');
+// keep every clinic clear of the panel: fit map x 480–1490 into the space right of it
+const box=(w,h)=>{const f=$('.finder').getBoundingClientRect(),over=innerWidth>820,pr=over?f.right+46:14,k=Math.min((w-pr-(over?48:14))/1000,h/720),vw=w/k;return [over?485-pr/k:980-vw/2,vw,442]};
+function save(){const u=new URL(location);need?u.searchParams.set('need',need):u.searchParams.delete('need');zip?u.searchParams.set('zip',zip):u.searchParams.delete('zip');try{history.replaceState(0,'',u)}catch{}}
+function zipForm(){return `<form class="zip" novalidate><label for="z">${t('Your ZIP code','Su código postal')}</label><input class="field" id="z" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="${zip}" aria-describedby="ze"><button class="btn alt">${t('Sort by distance','Ordenar por distancia')}</button></form><p class="err" id="ze" role="alert"></p>`}
+function draw(focus){
+  if(!need){ pick.innerHTML=`<h2>${t('What do you need?','¿Qué necesita?')}</h2><ul class="needs">${Object.entries(NEEDS).map(([k,n])=>`<li><button data-k="${k}">${L(n.t)}<span>${L(n.s)}</span></button></li>`).join('')}</ul>`;
+    $$('[data-k]',pick).forEach(b=>{b.onclick=()=>{need=b.dataset.k;save();draw(1)};const lit=on=>$$('.pin',map).forEach(p=>p.classList.toggle('off',on&&!NEEDS[b.dataset.k].c.includes(p.dataset.id)));b.onmouseenter=b.onfocus=()=>lit(true);b.onmouseleave=b.onblur=()=>lit(false)});
+    drawMap(map,{box});
+  } else { const ids=near(NEEDS[need].c,zip);
+    pick.innerHTML=`<h2 tabindex="-1">${L(NEEDS[need].t)}</h2><ul class="hits">${ids.map(i=>hit(i,zip)).join('')}</ul>${ids.length>1?zipForm():''}<button class="back">${t('Choose something else','Elegir otra cosa')}</button>`;
+    $('.back',pick).onclick=()=>{const k=need;need=null;save();draw();$(`[data-k="${k}"]`)?.focus()};
+    const f=$('.zip',pick); if(f) f.onsubmit=e=>{e.preventDefault();const v=$('#z').value.trim();if(!MAP.zip[v]){$('#ze').textContent=t('Enter a five-digit El Paso area ZIP code, like 79912.','Escriba un código postal de cinco dígitos del área de El Paso, como 79912.');$('#z').focus();return}zip=v;save();draw(1)};
+    drawMap(map,{on:ids,labels:true,box});
+    $$('.hits li',pick).forEach(li=>{const p=$(`.pin[data-id="${li.dataset.c}"]`,map);p.onmouseenter=()=>li.classList.add('hot');p.onmouseleave=()=>li.classList.remove('hot')});
+  }
+  if(focus){map.classList.remove('lit');$('h2',pick).focus({preventScroll:true})}
+}
+draw();
+$('#all').textContent=t(`All ${DOCTORS.length} doctors and providers`,`Los ${DOCTORS.length} médicos y proveedores`);
+$('#faces').innerHTML=faces(DOCTORS.slice(0,6));
+const a=NEWS[0]; $('#lead').innerHTML=`<h2><a href="${a.href}">${L(a.t)}</a></h2><p>${L(a.s)}</p>`;
+$('#list').innerHTML=NEWS.slice(1,5).map(n=>`<li><h3><a href="articles.html">${L(n.t)}</a></h3><p class="soft">${fdate(n.d)}</p></li>`).join('');
+</script></body></html>

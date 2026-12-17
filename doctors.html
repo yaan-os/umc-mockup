@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find a doctor | UMC Healthcare Partners</title><link rel="icon" href="assets/img/icon.svg"><link rel="stylesheet" href="assets/site.css"></head>
+<body data-page="doctors" data-title-es="Buscar médico | UMC Healthcare Partners"><main id="main">
+<section class="filters"><div class="wrap"><h1 data-es="Busque un médico">Find a doctor</h1>
+<form id="f" onsubmit="return false">
+ <label><span data-es="Nombre, especialidad o síntoma">Name, specialty, or problem</span><input class="field" name="q" type="search" autocomplete="off" placeholder="Knee, Dr. Pino, pediatrics" data-es-ph="Rodilla, Dra. Pino, pediatría"></label>
+ <label><span data-es="Clínica">Clinic</span><select class="field" name="c"></select></label>
+ <label><span data-es="Idioma">Language</span><select class="field" name="l"></select></label>
+ <label><span data-es="Seguro médico">Insurance plan</span><select class="field" name="i"></select></label>
+</form><p class="count" id="count" aria-live="polite"></p><p class="sample" id="ins" style="margin:6px 0 0"></p></div></section>
+<div class="wrap page split"><ul class="dl" id="list"></ul><div id="map"></div></div></main>
+<script src="assets/map-data.js"></script><script src="assets/data.js"></script><script src="assets/site.js"></script>
+<script>
+const f=$('#f'),opt=(v,s)=>`<option value="${v}">${s}</option>`;
+f.c.innerHTML=opt('',t('Any clinic','Cualquier clínica'))+Object.entries(CLINICS).filter(([k])=>DOCTORS.some(d=>d.c.includes(k))).map(([k,c])=>opt(k,c.name)).join('');
+f.l.innerHTML=opt('',t('Any language','Cualquier idioma'))+opt('es',t('Speaks Spanish','Habla español'));
+f.i.innerHTML=opt('',t('Any plan','Cualquier plan'))+['A','B','C'].map(x=>opt(x,t('Sample plan ','Plan de ejemplo ')+x)).join('');
+for(const k of ['q','c','l','i']) if(qs.get(k)) f[k].value=qs.get(k);
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const text=d=>norm([d.n,...d.sp,...d.c.flatMap(k=>[CLINICS[k].name,...CLINICS[k].line,...(CLINICS[k].sv||[]).flat()]),...Object.values(NEEDS).filter(n=>n.c.some(k=>d.c.includes(k))).flatMap(n=>[...n.t,...n.s])].join(' '));
+function run(){
+  const words=norm(f.q.value).replace(/\b(dra?|doctora?)\b\.?/g,' ').split(/[^a-z0-9]+/).filter(Boolean);
+  const hits=DOCTORS.filter(d=>(!f.c.value||d.c.includes(f.c.value))&&(!f.l.value||d.es)&&words.every(w=>text(d).includes(w)));
+  $('#count').textContent=hits.length===1?t('1 provider','1 proveedor'):`${hits.length} ${t('providers','proveedores')}`;
+  $('#ins').textContent=f.i.value?t('Sample plans don’t filter yet. The finished site filters on UMC’s own insurance records.','Los planes de ejemplo aún no filtran. El sitio final usará los registros de seguros de UMC.'):f.l.value?t('Showing doctors whose profile says they speak Spanish.','Se muestran los médicos cuyo perfil indica que hablan español.'):'';
+  $('#list').innerHTML=hits.map(d=>`<li><img src="assets/img/${d.i}.jpg" alt="" width="320" height="440" loading="lazy"><div><h2><a href="${docHref(d)}">${d.n}</a></h2><p>${L(d.sp)}${d.es?t('. Speaks Spanish.','. Habla español.'):''}</p><p class="soft">${d.c.map(k=>`<a href="${clinicHref(k)}">${CLINICS[k].name}</a>, ${L(CLINICS[k].area).toLowerCase()}`).join('<br>')}</p></div><div class="right">${tel(CLINICS[d.c[0]].tel)}</div></li>`).join('')
+    ||`<li class="empty" style="display:block"><h2>${t('No match with those filters','Ningún resultado con esos filtros')}</h2><p>${t('Try a body part or a plainer word, or','Pruebe con una parte del cuerpo o una palabra más sencilla, o')} <a href="chat.html?q=${encodeURIComponent(f.q.value)}">${t('ask UMC about it','pregunte a UMC')}</a>.</p></li>`;
+  const on=[...new Set(hits.flatMap(d=>d.c))]; drawMap($('#map'),{on,labels:on.length<4,box:(w,h)=>[460,1040,440]});
+  const u=new URL(location);for(const k of ['q','c','l','i'])f[k].value?u.searchParams.set(k,f[k].value):u.searchParams.delete(k);try{history.replaceState(0,'',u)}catch{}
+}
+f.oninput=run; run();
+</script></body></html>
